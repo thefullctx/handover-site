@@ -456,7 +456,7 @@ footer .about img { height: 22px; width: auto; }
 <span class="dim">Found 1 error in src/cart/total.ts:42</span>
 <span class="p">~/shop-web ❯</span> <span id="caret">▍</span></div>
 
-      <div class="palette" id="palette" role="dialog" aria-label="Handover palette" aria-hidden="true">
+      <div class="palette" id="palette" role="dialog" aria-label="Handover palette" aria-hidden="true" inert>
         <div class="pal-head" id="pal-head"></div>
         <div id="pal-content"></div>
         <div class="pal-foot" id="pal-foot"></div>
@@ -511,7 +511,7 @@ footer .about img { height: 22px; width: auto; }
           </div>
         </div>
         <div class="pal-body" id="picker-list"></div>
-        <div class="pal-foot"><span class="pal-hints"><span><kbd>↑↓</kbd>Select</span><span><kbd>↵</kbd>Chat</span><span><kbd>esc</kbd>Clear</span></span></div>
+        <div class="pal-foot"><span class="pal-hints"><span><kbd>↑↓</kbd>Select</span><span><kbd>esc</kbd>Clear</span></span></div>
       </div>
       <div class="bar">
         <button class="btn" type="button" id="toggle-omp"><span class="key">R</span><span id="toggle-omp-label">Start omp in a terminal</span></button>
@@ -542,7 +542,7 @@ footer .about img { height: 22px; width: auto; }
         <div id="drop-refusal"></div>
         <div class="composer">
           <div class="text" id="drop-text" data-placeholder="Drop something here, or press 1–4"></div>
-          <div class="row"><span class="key">Enter</span> send <span class="key">⇧ Enter</span> newline <button class="ghost" type="button" id="drop-clear" style="margin-left:auto;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer">Clear (C)</button></div>
+          <div class="row"><button class="ghost" type="button" id="drop-clear" style="margin-left:auto;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer">Clear (C)</button></div>
         </div>
       </div>
     </div>
@@ -703,7 +703,7 @@ footer .about img { height: 22px; width: auto; }
     <div style="display:grid;gap:14px;min-width:0">
       <ol class="steps">
         <li><div><b>Unzip and drag Handover.app into Applications.</b><p>From the latest release on GitHub.</p></div></li>
-        <li><div><b>Right-click the app, choose Open, and confirm.</b><p>The build is not signed with an Apple Developer certificate, so macOS asks once.</p></div></li>
+        <li><div><b>Open it, then allow it once.</b><p>The build is not signed with an Apple Developer certificate, so macOS blocks the first launch. Go to System Settings → Privacy &amp; Security and click Open Anyway.</p></div></li>
         <li><div><b>Allow Accessibility, then press ⌘⇧A.</b><p>System Settings → Privacy &amp; Security → Accessibility lets the global hotkey work.</p></div></li>
       </ol>
       <details class="src">
@@ -810,7 +810,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
       closed: `Press ${key("A", true)} <span style="color:var(--muted)">(or ⌘⇧A)</span> to open the unfolded Liquid Glass palette`,
       pick: `Type to filter or ${key("↑")} ${key("↓")} pick an agent, then ${key("Enter", true)}`,
       compose: `Context attached. ${key("Enter", true)} sends your message`,
-      sending: `<b>Claude Code is working.</b> Native thinking dots animate until the reply is ready`,
+      sending: `<b>${esc(hero.agent.name)} is working.</b> The reply lands right here`,
       done: `<b>That was the whole handoff.</b> ${key("Escape")} closes the palette`,
     };
     coach.innerHTML = lines[s];
@@ -914,7 +914,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
     hero.step = "pick"; hero.cursor = 0; hero.query = "";
     sel.classList.add("on");
     renderHeroPicker();
-    palette.classList.add("open"); palette.setAttribute("aria-hidden", "false");
+    palette.classList.add("open"); palette.setAttribute("aria-hidden", "false"); palette.inert = false;
     setCoach();
     if (focusFilter) {
       requestAnimationFrame(() => {
@@ -924,7 +924,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
     }
   }
   function close() {
-    palette.classList.remove("open"); palette.setAttribute("aria-hidden", "true");
+    palette.classList.remove("open"); palette.setAttribute("aria-hidden", "true"); palette.inert = true;
     sel.classList.remove("on");
     hero.step = "closed"; hero.busy = false; hero.query = "";
     setCoach();
@@ -953,7 +953,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
     content.innerHTML = `
       <div class="pal-chat-body">
         <div class="pal-thread" id="hero-thread">
-          <p class="pal-empty-chat" id="hero-empty-note">Your captured context is in the box below — edit or send it.</p>
+          <p class="pal-empty-chat" id="hero-empty-note">Your context is attached. Press Enter to send it.</p>
         </div>
         <div class="pal-composer">
           <div class="chips"><span class="chip" id="hero-chip"><span class="ico">▤</span>src/cart/total.ts:42</span></div>
@@ -965,7 +965,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
     setCoach();
     const t = $("#hero-text");
     for (const ch of QUESTION) {
-      if (!t || hero.step !== "compose") return;
+      if (!t || !t.isConnected || hero.step !== "compose") return;
       t.textContent += ch;
       await wait(24);
     }
@@ -988,7 +988,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
   }
 
   async function send() {
-    if (hero.step !== "compose" || hero.busy) return;
+    if (hero.step !== "compose") return;
     hero.busy = true; hero.step = "sending";
     const a = hero.agent, thread = $("#hero-thread"), chip = $("#hero-chip"), sendBtn = $("#hero-send");
     const emptyNote = $("#hero-empty-note");
@@ -1041,7 +1041,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
   const pickerList = $("#picker-list");
   const pickerFilter = $("#picker-filter");
   const pickerClear = $("#picker-clear");
-  let moved = null;
+  let moved = null, pickCursor = 0;
   function renderPick() {
     const q = pickerFilter.value.trim().toLowerCase();
     pickerClear.style.display = q ? "inline-flex" : "none";
@@ -1054,19 +1054,26 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
       ["Running now", visible.filter((a) => a.state === "run")],
       ["Available", visible.filter((a) => a.state !== "run")],
     ];
-    let firstSelected = false;
+    const rows = groups.flatMap(([, list]) => list);
+    pickCursor = (pickCursor + rows.length) % rows.length;
     pickerList.innerHTML = groups.map(([label, list]) => {
       if (!list.length) return "";
       return `<div class="group-label">${label}</div>` + list.map((a) => {
-        const isFirst = !firstSelected;
-        if (isFirst) firstSelected = true;
+        const selected = a === rows[pickCursor];
         const warn = a.state === "warn";
-        return `<div class="agent-row${isFirst ? " sel" : ""}${a.name === moved ? " moved" : ""}">${logoHtml(a.id, a.name)}<span style="min-width:0;flex:1"><span class="agent-name-line"><span>${esc(a.name)}</span><i class="dot ${a.state}"></i></span>${warn ? `<span class="agent-sub">${esc(a.meta)}</span>` : ""}</span>${warn ? "" : `<span class="meta"><span>${esc(a.meta)}</span>${isFirst ? `<span class="ret-badge" aria-hidden="true">↵</span>` : ""}</span>`}</div>`;
+        return `<div class="agent-row${selected ? " sel" : ""}${a.name === moved ? " moved" : ""}">${logoHtml(a.id, a.name)}<span style="min-width:0;flex:1"><span class="agent-name-line"><span>${esc(a.name)}</span><i class="dot ${a.state}"></i></span>${warn ? `<span class="agent-sub">${esc(a.meta)}</span>` : ""}</span>${warn ? "" : `<span class="meta"><span>${esc(a.meta)}</span></span>`}</div>`;
       }).join("");
     }).join("");
   }
-  pickerFilter.addEventListener("input", () => { moved = null; renderPick(); });
+  pickerFilter.addEventListener("input", () => { moved = null; pickCursor = 0; renderPick(); });
   pickerFilter.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      moved = null;
+      pickCursor += e.key === "ArrowDown" ? 1 : -1;
+      renderPick();
+      return;
+    }
     if (e.key === "Escape" && pickerFilter.value) {
       e.preventDefault();
       pickerFilter.value = "";
@@ -1118,6 +1125,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
     const [ico, ...rest] = d.chip.split(" ");
     dropChips.insertAdjacentHTML("beforeend", `<span class="chip"><span class="ico">${ico}</span>${rest.join(" ")}</span>`);
     dropText.textContent = d.text;
+    refusal.innerHTML = "";
   }
   function clearDrops() {
     dropChips.innerHTML = ""; refusal.innerHTML = ""; dropText.textContent = "";
@@ -1195,7 +1203,7 @@ cd ../src-tauri &amp;&amp; ../ui/node_modules/.bin/tauri build</pre>
   addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("input, textarea, [contenteditable]")) return;
     const k = e.key;
-    if (e.metaKey && e.shiftKey && k.toLowerCase() === "a") { e.preventDefault(); scope = "hero"; return open(true); }
+    if (e.metaKey && e.shiftKey && k.toLowerCase() === "a") { e.preventDefault(); scope = "hero"; desk.scrollIntoView({ behavior: "instant", block: "center" }); return open(true); }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (scope === "hero" && ["a", "A", "Escape", "ArrowDown", "ArrowUp", "Enter"].includes(k)) {
       if (k === "Enter" && hero.step === "closed") return;
