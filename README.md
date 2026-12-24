@@ -10,12 +10,19 @@ Live at **https://thefullctx.github.io/handover-site/**
 
 A single static page, no build step:
 
-- `index.html`: the page, with its CSS and JS inline. Each section is a small
-  working copy of a Handover feature you can try with the keyboard or mouse.
-- `assets/`: fonts, icons and the share image, taken from the brand kit in the
-  main repo (`brand/`).
+- `index.html`: the page, with its CSS and the working sample of the Handover
+  window inline. Sample replies are written into the page; nothing is sent.
+- `sunrise.js`: the animated sunrise behind the header and the closing section,
+  drawn in WebGL. It stops when it is off screen, when the pause button is
+  pressed, and for people who ask for reduced motion.
+- `assets/`: fonts and icons, taken from the brand kit in the main repo
+  (`brand/`), plus `sunrise.jpg` (the still picture, also shown when WebGL is
+  missing) and `og-image.png` (the share image).
 
-To work on it, open `index.html` in a browser, or serve the folder:
+The download buttons point at a fixed release, and the page swaps in the newest
+macOS zip from GitHub when it loads. Update the fixed link now and then.
+
+To work on it, serve the folder and open http://localhost:8000:
 
 ```bash
 python3 -m http.server 8000
