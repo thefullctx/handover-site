@@ -95,8 +95,9 @@ const painter = (canvas, W, H) => {
 
 const scene = host => {
   const hero = host.dataset.sunrise == "hero", W = host.clientWidth, H = host.clientHeight, wide = W >= 1000;
-  const top = host.getBoundingClientRect().top, buttons = host.querySelector(".ctas").getBoundingClientRect();
+  const size = (wide ? 52 : 34) * (hero ? 1 : .8), top = host.getBoundingClientRect().top, buttons = host.querySelector(".ctas").getBoundingClientRect();
   const palette = host.querySelector(".pal"), paletteTop = palette ? palette.getBoundingClientRect().top - top : H;
+  const note = host.querySelector(".note")?.getBoundingClientRect(), noteTop = note ? note.top - top - size : H, noteEdge = note ? note.width / 2 + size : 0;
   const horizon = !hero ? H * .74 : wide ? H * .6 : buttons.top - top + buttons.height / 2 + 34;
   const r = Math.max(W * 1.12, 640), planet = { x: W / 2, y: horizon + r, r, sun: wide ? .335 : .2 };
   const orbits = hero ? (wide ? [48, 132, 240] : [40, 96]) : [40, 98];
@@ -108,7 +109,7 @@ const scene = host => {
   if (!paint) canvas.remove();
   canvas.addEventListener("webglcontextlost", () => { if (box.isConnected) { canvas.remove(); host.classList.add("flat") } });
   box.insertAdjacentHTML("beforeend", `<svg><defs><linearGradient id="orbit-${host.dataset.sunrise}" gradientUnits="userSpaceOnUse" x2="${W}">${[[0, .42], [.22, .26], [.33, .04], [.67, .04], [.78, .26], [1, .42]].map(([o, v]) => `<stop offset="${o}" stop-color="#a9ccff" stop-opacity="${v}"/>`).join("")}</linearGradient></defs><g fill="none" stroke="url(#orbit-${host.dataset.sunrise})">${orbits.map(() => "<path/>").join("")}</g></svg>`);
-  const paths = box.querySelectorAll("path"), size = (wide ? 52 : 34) * (hero ? 1 : .8);
+  const paths = box.querySelectorAll("path");
   const sats = LOGOS.map(file => { const e = add(box, "div", "sat"); e.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`; e.innerHTML = `<img src="assets/agent-logos/${file}" alt=""><i></i>`; return e });
   host.prepend(box);
 
@@ -123,7 +124,7 @@ const scene = host => {
       sats.forEach((e, i) => {
         const o = i % orbits.length, lap = (t * SPEED[o] * (wide ? 1 : 1.3) + i / 5 + o * .06) % 1, a = (lap - .5) * span, [x, y] = put(o, a), aside = Math.abs(x - W / 2);
         // a logo fades out before it reaches the words
-        const show = !hero ? ease(210, 290, aside) : y < paletteTop ? ease(wide ? 330 : 118, wide ? 382 : 170, aside) : 1;
+        const show = !hero ? ease(210, 290, aside) : y >= paletteTop ? 1 : y > noteTop ? ease(noteEdge - 20, noteEdge, aside) : ease(wide ? 330 : 118, wide ? 382 : 170, aside);
         e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(a * 40).toFixed(1)}deg) scale(${1.04 - o * .1})`; e.style.opacity = show.toFixed(2);
       });
     },

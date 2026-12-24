@@ -99,7 +99,7 @@ ol.st{list-style:none;margin:0;padding:0;counter-reset:n}ol.st li{counter-increm
 .end{text-align:center;padding-block:clamp(80px,12vw,170px)}.end h2{margin-bottom:26px}
 footer{padding-block:34px;font-size:16px}footer .w{display:flex;flex-wrap:wrap;gap:10px 24px}footer span{margin-right:auto;color:var(--mut)}footer a{color:var(--ink)}
 @media(max-width:860px){.f,.f.x{grid-template-columns:minmax(0,1fr)}.f.x>.c{order:0}.also{grid-template-columns:minmax(0,1fr)}header .l{display:none}}
-@media(hover:none){.hero .pal{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(rgba(238,246,254,.93),rgba(18,26,44,.93))}}
+.taps{display:none}@media(hover:none){.keys{display:none}.taps{display:inline}.hero .pal{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(rgba(238,246,254,.93),rgba(18,26,44,.93))}}
 @media(max-width:480px){.pal .hd textarea,.pal .hd .ph{font-size:16px}.pal .r .s{font-size:13px}.pal .hint{display:none}.never div{grid-template-columns:1fr}.pic{border-radius:20px;margin-inline:-4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ps,.scene{animation:none!important}.still{display:none}}
 </style>
@@ -118,7 +118,7 @@ footer{padding-block:34px;font-size:16px}footer .w{display:flex;flex-wrap:wrap;g
     <p>Handover passes what you're looking at to an AI agent you already run, and calls you back when it needs you.</p>
     <div class="ctas"><a class="b p" data-download href="https://github.com/thefullctx/handover/releases/download/v0.4.0/Handover-0.4.0-macOS-universal.zip">Download for Mac</a><a class="b" href="https://github.com/thefullctx/handover">View on GitHub</a></div>
   </div>
-  <div class="stage"><p class="note">Try it: write a message, choose with the arrow keys, press Enter. Replies are samples.</p><div class="pal" id="demo" role="group" aria-label="Handover, working sample"></div></div>
+  <div class="stage"><p class="note">Try it: write a message, <span class="keys">choose with the arrow keys, press Enter.</span><span class="taps">then tap an agent.</span> Replies are samples.</p><div class="pal" id="demo" role="group" aria-label="Handover, working sample"></div></div>
   <button type="button" class="still" id="still" aria-pressed="false" aria-label="Pause the background"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="no" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="go" d="M4 2l9 6-9 6z"/></svg></button>
 </div>
 
@@ -210,14 +210,14 @@ for(const e of document.querySelectorAll("[data-shot]")){e.innerHTML=P[e.dataset
 
 /* the working one */
 {const el=document.getElementById("demo"),A=fresh(),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let view=null,sel=1,text="",ats=null;const drafts={},timers={};
+let view=null,sel=1,text="",ats=null;const drafts={},timers={},touch=matchMedia("(hover:none)").matches; // on a phone, the keyboard would cover the reply
 const shown=()=>{const m=text.match(/(?:^|\s)@(\w*)$/);if(!m)return A;const f=A.filter(a=>(a.name+a.id).toLowerCase().replace(/\s/g,"").includes(m[1].toLowerCase()));ats=f.length?m:null;return f.length?f:A};
 const free=a=>a.st!="work"&&a.st!="ask";
 const list=()=>{ats=null;const f=shown();sel=Math.max(0,Math.min(sel,f.length-1));const a=f[sel],msg=text.replace(/(^|\s)@\w*$/,"").trim();
  el.querySelector(".ls").innerHTML=f.map((a,i)=>row(a,i==sel,i)).join("");
  el.querySelector(".ft").outerHTML=foot(["↵",(msg&&free(a)?"Send to ":"Open ")+a.name],["↑↓","Choose"],["@","Find agent"])};
 const home=focus=>{view=null;el.innerHTML=`<div class="hd">${mark(18)}<textarea id="msg" rows="1" aria-label="Message" placeholder="Write or drop something to hand over"></textarea></div><div class="ls"></div><div class="ft"></div>`;const t=el.querySelector("#msg");t.value=text;list();if(focus)t.focus({preventScroll:true})};
-const open=(a,focus=true)=>{view=a;if(a.st=="new"){a.st="ready"}const was=el.querySelector("#rep");if(was)drafts[was.dataset.id]=was.value;
+const open=(a,focus=!touch)=>{view=a;if(a.st=="new"){a.st="ready"}const was=el.querySelector("#rep");if(was)drafts[was.dataset.id]=was.value;
  el.innerHTML=chat(a,`<textarea id="rep" data-id="${a.id}" rows="1" aria-label="Reply to ${a.name}" placeholder="Reply to ${a.name}"></textarea>`)+foot(["↵","Send"],["esc","Agents"]);
  const r=el.querySelector("#rep");r.value=drafts[a.id]||"";const th=el.querySelector(".th");th.scrollTop=th.scrollHeight;if(focus)r.focus({preventScroll:true})};
 const paint=a=>{if(view==a)open(a,el.contains(document.activeElement));else if(!view)list()};
@@ -235,7 +235,7 @@ el.addEventListener("keydown",e=>{if(e.isComposing)return;const k=e.key;
  if(k=="Escape"&&view){e.preventDefault();const r=el.querySelector("#rep");drafts[view.id]=r.value;home(true)}});
 el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.i){sel=+b.dataset.i;pick(shown()[sel])}
- else if(b.className=="bk"){drafts[view.id]=el.querySelector("#rep").value;home(true)}
+ else if(b.className=="bk"){drafts[view.id]=el.querySelector("#rep").value;home(!touch)}
  else if(b.className=="st"){const a=view;clearTimeout(timers[a.id]);a.log.push(["it","Stopped"]);a.typing=0;a.st="ready";a.sub="Stopped";open(a)}
  else if(b.dataset.a){const a=view;a.log.push(["it",+b.dataset.a?"Approved. Pushing the branch.":"Denied. Codex will leave the branch as it is."]);a.st="ready";a.sub=+b.dataset.a?"Branch pushed":"Push denied";open(a)}});
 home(false)}
